@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Jogos com JavaScript — uma coleção gamer desenvolvida pelos alunos do 1º ano de Informática para Internet.">
+<title>⚡ GAMEVERSE JS — Jogos com JavaScript</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+:root{
+  --bg:#050713;
+  --panel:rgba(10,17,38,.76);
+  --panel2:rgba(17,27,55,.72);
+  --text:#f3f7ff;
+  --muted:#aebbd6;
+  --cyan:#55f6ff;
+  --blue:#5c7cff;
+  --purple:#b85cff;
+  --pink:#ff4fd8;
+  --green:#61ffad;
+  --yellow:#ffe66d;
+  --line:rgba(120,230,255,.22);
+  --shadow:0 18px 60px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(85,246,255,.12), transparent 25%),
+    radial-gradient(circle at 85% 25%, rgba(184,92,255,.14), transparent 28%),
+    radial-gradient(circle at 50% 90%, rgba(255,79,216,.10), transparent 30%),
+    var(--bg);
+  font-family:'Rajdhani',system-ui,sans-serif;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed; inset:-50%;
+  z-index:-3;
+  background:conic-gradient(from 0deg,
+    rgba(85,246,255,.13),rgba(92,124,255,.08),rgba(184,92,255,.14),
+    rgba(255,79,216,.09),rgba(97,255,173,.10),rgba(85,246,255,.13));
+  filter:blur(80px);
+  animation:waterFlow 18s linear infinite;
+}
+@keyframes waterFlow{to{transform:rotate(360deg) scale(1.08)}}
+
+canvas#particles{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.65}
+.grid{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(rgba(85,246,255,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(85,246,255,.035) 1px,transparent 1px);
+  background-size:45px 45px;
+  mask-image:linear-gradient(to bottom,transparent,black 15%,black 80%,transparent);
+}
+.container{width:min(1180px,92%);margin:auto}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(18px);
+  background:rgba(3,6,18,.72);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:1px;
+  color:#fff;text-decoration:none;
+}
+.logo-badge{
+  width:39px;height:39px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--cyan),var(--purple),var(--pink));
+  box-shadow:0 0 24px rgba(85,246,255,.42);
+  color:#050713;font-size:20px;
+}
+.navlinks{display:flex;gap:10px;align-items:center}
+.navlinks a,.navlinks button{
+  color:var(--muted);text-decoration:none;background:none;border:0;
+  font:700 16px 'Rajdhani';padding:9px 12px;border-radius:10px;cursor:pointer
+}
+.navlinks a:hover,.navlinks button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.hero{padding:82px 0 55px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:34px;align-items:center}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(85,246,255,.06);color:var(--cyan);
+  font-weight:800;letter-spacing:1.2px;text-transform:uppercase
+}
+h1{
+  font-family:Orbitron,sans-serif;font-size:clamp(40px,7vw,78px);line-height:.95;
+  margin:20px 0 18px;letter-spacing:-2px
+}
+.gradient-text{
+  background:linear-gradient(90deg,var(--cyan),#fff,var(--purple),var(--pink),var(--cyan));
+  background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:gradientMove 7s linear infinite
+}
+@keyframes gradientMove{to{background-position:300% center}}
+.hero p{font-size:21px;line-height:1.45;color:var(--muted);max-width:700px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{
+  border:1px solid var(--line);border-radius:13px;padding:13px 18px;
+  text-decoration:none;color:#fff;font-weight:800;font-size:17px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 10px 30px rgba(0,0,0,.18)
+}
+.btn-primary{background:linear-gradient(100deg,#20d9e7,#6376ff,#bd54ff);border:0}
+.btn-secondary{background:rgba(255,255,255,.06)}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.holo{
+  min-height:330px;border:1px solid var(--line);border-radius:28px;
+  background:linear-gradient(145deg,rgba(85,246,255,.10),rgba(184,92,255,.08),rgba(255,79,216,.07));
+  box-shadow:var(--shadow);display:grid;place-items:center;position:relative;overflow:hidden
+}
+.holo::before{
+  content:"";position:absolute;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(85,246,255,.35),transparent 65%);
+  animation:pulse 3s ease-in-out infinite
+}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.55}}
+.holo-core{
+  position:relative;width:180px;height:180px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;
+  box-shadow:0 0 30px rgba(85,246,255,.25),inset 0 0 40px rgba(184,92,255,.2);
+  animation:float 4s ease-in-out infinite
+}
+.holo-core::before,.holo-core::after{
+  content:"";position:absolute;border:1px solid rgba(85,246,255,.35);border-radius:50%;
+}
+.holo-core::before{inset:-24px;animation:spin 8s linear infinite}
+.holo-core::after{inset:24px;border-color:rgba(255,79,216,.4);animation:spin 5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}} @keyframes float{50%{transform:translateY(-10px)}}
+.holo-emoji{font-size:78px;filter:drop-shadow(0 0 18px rgba(85,246,255,.7))}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px
+}
+.stat{padding:15px;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:15px;text-align:center}
+.stat strong{display:block;font:800 27px Orbitron;color:var(--cyan)}
+.stat span{color:var(--muted);font-size:14px}
+.section{padding:35px 0 75px}
+.section-head{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:22px}
+.section-title{font:800 clamp(27px,4vw,42px) Orbitron}
+.section-sub{color:var(--muted);font-size:18px;margin-top:7px}
+.toolbar{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:25px
+}
+.search{
+  flex:1;min-width:230px;background:rgba(8,13,30,.82);border:1px solid var(--line);
+  color:#fff;border-radius:13px;padding:13px 15px;font:600 17px Rajdhani;outline:none
+}
+.search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(85,246,255,.08)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+  padding:10px 13px;border-radius:999px;cursor:pointer;font:700 15px Rajdhani
+}
+.chip.active,.chip:hover{background:rgba(85,246,255,.12);color:#fff;border-color:rgba(85,246,255,.55)}
+.category{margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.category h3{font:800 20px Orbitron}.category-line{height:1px;background:linear-gradient(90deg,var(--line),transparent);flex:1}
+.games{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:17px
+}
+.card{
+  position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(145deg,rgba(14,23,48,.82),rgba(7,12,28,.9));
+  box-shadow:0 12px 45px rgba(0,0,0,.22);transition:.25s;display:flex;flex-direction:column
+}
+.card:hover{transform:translateY(-7px);border-color:rgba(85,246,255,.58);box-shadow:0 18px 55px rgba(0,0,0,.42),0 0 25px rgba(85,246,255,.08)}
+.thumb{
+  height:150px;position:relative;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,var(--c1),transparent 55%),linear-gradient(135deg,#101b3d,#080b19)
+}
+.thumb::before{
+  content:"";position:absolute;inset:0;background:
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 50%,transparent 70%);
+  transform:translateX(-100%);transition:.6s
+}
+.card:hover .thumb::before{transform:translateX(100%)}
+.game-icon{font-size:62px;position:relative;filter:drop-shadow(0 0 14px var(--c1))}
+.tag{position:absolute;top:11px;left:11px;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(2,6,18,.7);border:1px solid rgba(255,255,255,.14)}
+.card-body{padding:17px;display:flex;flex-direction:column;flex:1}
+.card h4{font:800 19px Orbitron;margin-bottom:7px}
+.card p{color:var(--muted);line-height:1.35;font-size:16px;flex:1}
+.play{
+  margin-top:16px;width:100%;justify-content:center;
+  background:linear-gradient(90deg,rgba(85,246,255,.16),rgba(184,92,255,.16));
+}
+.play:hover{background:linear-gradient(90deg,rgba(85,246,255,.28),rgba(184,92,255,.28))}
+.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--muted);display:none}
+.info{
+  margin-top:30px;padding:22px;border:1px solid var(--line);border-radius:20px;
+  background:rgba(255,255,255,.035)
+}
+.info strong{color:var(--cyan)}
+footer{border-top:1px solid var(--line);padding:28px 0 38px;color:var(--muted)}
+.footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.credit{color:#fff;font-weight:800}
+.toast{
+  position:fixed;right:18px;bottom:18px;z-index:50;padding:13px 16px;border-radius:14px;
+  background:rgba(5,9,23,.9);border:1px solid var(--line);box-shadow:var(--shadow);
+  transform:translateY(120px);opacity:0;transition:.3s;color:#fff
+}
+.toast.show{transform:none;opacity:1}
+.scan{
+  position:fixed;left:0;right:0;height:2px;z-index:30;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);
+  opacity:.35;animation:scan 7s linear infinite
+}
+@keyframes scan{0%{top:-2px}100%{top:100vh}}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}.holo{min-height:250px}.games{grid-template-columns:repeat(2,1fr)}
+  .navlinks a{display:none}
+}
+@media(max-width:600px){
+  h1{font-size:43px}.hero{padding-top:55px}.games{grid-template-columns:1fr}.stats{grid-template-columns:1fr}
+  .holo{min-height:220px}.nav{min-height:60px}.logo span{font-size:14px}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="grid"></div><div class="scan"></div>
+
+<header class="topbar">
+  <div class="container nav">
+    <a class="logo" href="#">
+      <span class="logo-badge">⚡</span><span>GAMEVERSE JS</span>
+    </a>
+    <nav class="navlinks">
+      <a href="#jogos">🎮 Jogos</a>
+      <a href="#sobre">🌊 Sobre</a>
+      <button id="randomBtn">🎲 Surpresa</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">⚡ 1º ANO • INFORMÁTICA PARA INTERNET</span>
+      <h1>JOGOS COM<br><span class="gradient-text">JAVASCRIPT</span></h1>
+      <p>Entre no <strong>GAMEVERSE</strong>: uma arena de projetos onde cada jogo é uma viagem diferente. Explore, escolha sua missão e aperte <strong>JOGAR</strong>. 🌊🎮</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#jogos">🚀 EXPLORAR JOGOS</a>
+        <button class="btn btn-secondary" id="surpriseHero">🎲 ME MANDE UM JOGO</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>14</strong><span>jogos</span></div>
+        <div class="stat"><strong>6</strong><span>categorias</span></div>
+        <div class="stat"><strong>∞</strong><span>diversão</span></div>
+      </div>
+    </div>
+    <div class="holo" aria-label="Núcleo gamer animado">
+      <div class="holo-core"><div class="holo-emoji">🎮</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="jogos">
+<div class="container">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">CENTRAL DE JOGOS</h2>
+      <p class="section-sub">Escolha uma categoria ou procure seu próximo desafio.</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" class="search" type="search" placeholder="🔎 Procurar jogo...">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="gameArea"></div>
+  <div class="empty" id="empty">😵 Nenhum jogo encontrado. Tente outra busca!</div>
+
+  <div class="info" id="sobre">
+    <strong>💧 O efeito “água” do site:</strong>
+    as cores do fundo fluem continuamente, enquanto partículas e reflexos dão ao site uma vibe de painel gamer futurista. Tudo foi feito em HTML, CSS e JavaScript, sem precisar de framework.
+  </div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="container footer-grid">
+  <div><span class="credit">Desenvolvido por Miguel de Oliveira Prestes</span><br>1º ano — Informática para Internet<br><strong>ETEC Darcy Pereira de Moraes</strong><br>Centro Paula Souza • Governo do Estado de São Paulo</div>
+  <div>⚡ GAMEVERSE JS • Projeto acadêmico • Feito para jogar, explorar e criar.</div>
+</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const games = [
+ {name:"Spider Man", cat:"Ação e Heróis", icon:"🕷️", color:"#55f6ff", desc:"Aventura inspirada no herói aracnídeo e em Miles Morales, focada em ação e agilidade.", url:"https://ianfillype.github.io/SpiderMan-and-Miles-Morales-/"},
+ {name:"Spider-Man vs Venom", cat:"Ação e Heróis", icon:"🕸️", color:"#ff4fd8", desc:"Jogo de combate ou plataforma que revive a clássica rivalidade entre o herói e o simbionte Venom.", url:"https://otaviohss2000-cmyk.github.io/Spider-Man-vs-Venom/"},
+ {name:"Pac-Man Neon", cat:"Clássicos Reformulados e Arcade", icon:"🟡", color:"#ffe66d", desc:"O clássico jogo de comer pastilhas e fugir de fantasmas, com visual moderno e brilhante em estilo neon.", url:"https://yschavareto5-ctrl.github.io/estagio/"},
+ {name:"Pac-Number", cat:"Clássicos Reformulados e Arcade", icon:"🔢", color:"#61ffad", desc:"Uma variação criativa e matemática inspirada nas mecânicas de labirinto do Pac-Man original.", url:"https://pedroschumann33-commits.github.io/fetec23/"},
+ {name:"Bom Velhinho", cat:"Clássicos Reformulados e Arcade", icon:"🎅", color:"#ff4f72", desc:"Uma coletânea ou jogo temático focado em fases divertidas comandadas pela figura do Papai Noel.", url:"https://joaofelipedeoliveira730-lab.github.io/GAMESDOVELHO/"},
+ {name:"Geometry Dash", cat:"Ritmo, Plataforma e Reflexos", icon:"🔷", color:"#55f6ff", desc:"Jogo de plataforma baseado em ritmo onde você deve saltar por obstáculos pontuados no tempo certo da música.", url:"https://gabriellools.github.io/jogo/"},
+ {name:"Bloco Sorridente", cat:"Ritmo, Plataforma e Reflexos", icon:"😄", color:"#ffe66d", desc:"Um remix personalizado inspirado nas mecânicas desafiadoras e no estilo visual de Geometry Dash.", url:"https://muriloantonioalmeida12-bot.github.io/geometry-dash-remix/"},
+ {name:"Parkour Mágico", cat:"Ritmo, Plataforma e Reflexos", icon:"🧙", color:"#b85cff", desc:"Desafio de plataforma onde o objetivo é saltar entre obstáculos usando agilidade e elementos mágicos.", url:"https://davilanchen9-dotcom.github.io/Parkour-M-gico/"},
+ {name:"Dino Runner", cat:"Corredores Infinitos e Fuga", icon:"🦖", color:"#61ffad", desc:"O famoso estilo de corredor infinito do dinossauro, desviando de cactos e pterodáctilos.", url:"https://kauangamer845-art.github.io/dino-runner/"},
+ {name:"Doggy Escape", cat:"Corredores Infinitos e Fuga", icon:"🐶", color:"#ff9c55", desc:"Jogo casual de esquiva e velocidade focado na fuga de um cachorrinho simpático.", url:"https://calopsitadomal20-hue.github.io/jogocachorrinho/"},
+ {name:"Templo dos Elementos", cat:"Cooperativo e RPG", icon:"🔥💧", color:"#55f6ff", desc:"Jogo de quebra-cabeça e plataforma cooperativo baseado no clássico 'Fireboy and Watergirl'.", url:"https://waguinhodinossauro-tech.github.io/Foguinho-e-Aguinha/"},
+ {name:"Pokémon FireRed", cat:"Cooperativo e RPG", icon:"🔥", color:"#ff5d55", desc:"Adaptação ou emulação do clássico RPG de Game Boy Advance para capturar e batalhar com monstrinhos de bolso.", url:"https://joaopedromunhoz010-ops.github.io/P-k-mon-FireRed-java-escola/"},
+ {name:"Minecraft", cat:"Criatividade e Esportes", icon:"⛏️", color:"#61ffad", desc:"Versão inspirada no famoso jogo de blocos voltada para exploração, sobrevivência ou construção livre.", url:"https://eloh017.github.io/JOGO-MINECRAFT/"},
+ {name:"Rei da Mesa", cat:"Criatividade e Esportes", icon:"🎱", color:"#b85cff", desc:"Simulador virtual de bilhar (sinuca) feito para testar sua mira, física e ângulos nas tacadas.", url:"https://kallebrafael.github.io/JogoBilharETEC/"}
+];
+
+const area = document.getElementById("gameArea");
+const chips = document.getElementById("chips");
+const search = document.getElementById("search");
+const empty = document.getElementById("empty");
+const toast = document.getElementById("toast");
+let activeCat = "Todos";
+
+const categories = ["Todos", ...new Set(games.map(g=>g.cat))];
+categories.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="chip"+(c==="Todos"?" active":"");
+  b.textContent=c==="Todos"?"🌐 Todos":c;
+  b.onclick=()=>{activeCat=c; document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()};
+  chips.appendChild(b);
+});
+
+function render(){
+  const q=search.value.toLowerCase().trim();
+  const filtered=games.filter(g=>(activeCat==="Todos"||g.cat===activeCat) &&
+    (g.name+" "+g.desc+" "+g.cat).toLowerCase().includes(q));
+  area.innerHTML="";
+  const grouped={};
+  filtered.forEach(g=>(grouped[g.cat]??=[]).push(g));
+  Object.entries(grouped).forEach(([cat,list])=>{
+    const wrap=document.createElement("div");
+    wrap.innerHTML=`<div class="category"><h3>${cat}</h3><div class="category-line"></div></div>`;
+    const grid=document.createElement("div");grid.className="games";
+    list.forEach(g=>{
+      const card=document.createElement("article");card.className="card";
+      card.style.setProperty("--c1",g.color);
+      card.innerHTML=`
+        <div class="thumb">
+          <span class="tag">JAVASCRIPT</span>
+          <div class="game-icon">${g.icon}</div>
+        </div>
+        <div class="card-body">
+          <h4>${g.name}</h4>
+          <p>${g.desc}</p>
+          <a class="btn play" href="${g.url}" target="_blank" rel="noopener noreferrer">▶ JOGAR AGORA</a>
+        </div>`;
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);area.appendChild(wrap);
+  });
+  empty.style.display=filtered.length?"none":"block";
+}
+search.addEventListener("input",render);
+
+function pickRandom(){
+  const g=games[Math.floor(Math.random()*games.length)];
+  showToast("🎲 Missão escolhida: "+g.name);
+  setTimeout(()=>window.open(g.url,"_blank","noopener"),350);
+}
+document.getElementById("randomBtn").onclick=pickRandom;
+document.getElementById("surpriseHero").onclick=pickRandom;
+
+function showToast(text){
+  toast.textContent=text;toast.classList.add("show");
+  clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),2400);
+}
+
+render();
+
+/* Partículas leves */
+const canvas=document.getElementById("particles"),ctx=canvas.getContext("2d");
+let W,H,pts=[];
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+addEventListener("resize",resize);resize();
+for(let i=0;i<75;i++) pts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+0.5,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.22});
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  for(const p of pts){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(120,235,255,.55)";ctx.fill();
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* Pequeno feedback sonoro somente após interação do usuário */
+let audioCtx;
+function beep(){
+  try{
+    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine";o.frequency.value=520;g.gain.setValueAtTime(.025,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.09);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.09);
+  }catch(e){}
+}
+document.addEventListener("click",e=>{if(e.target.closest("button,.play,.navlinks a")) beep()});
+</script>
+</body>
+</html>
